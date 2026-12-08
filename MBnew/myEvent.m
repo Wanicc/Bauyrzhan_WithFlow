@@ -7,11 +7,11 @@ function [value, isterminal, direction] = myEvent(t,f,param)
 % the maximum
 %
 % We create a vector for each output.
-Bo=param{3}; Omega=param{4}; Gamma=param{5};
+G=param{3}; Omega=param{4}; Gamma=param{5};
 %
 z=f(1); w=f(2); x=f(3); u=f(4); y=f(5); v=f(6);
 %
-zb=-Gamma*Bo/(Omega^2)*sin(Omega*t);
+zb=-Gamma*G/(Omega^2)*sin(Omega*t);
 [h,~,~,~] = funct_wave(t,x,y,param);
 
 habove=(z-zb-h);

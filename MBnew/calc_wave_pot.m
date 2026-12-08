@@ -1,6 +1,6 @@
 Ewp=[];
 
-for Rmax=1:200
+for Rmax=(1:200)*Rd % 1 to 200 drop radii, as before
 
 % Rmax=200;
     Nmax=round(Rmax/(0.05*lambda));
@@ -15,5 +15,5 @@ for Rmax=1:200
         end
     end
 
-    Ewp=[Ewp;sum(sum(1/2*rho_o*g*R^2.*Hgrid.^2))];
+    Ewp=[Ewp;sum(sum(1/2*rho_o*g*L^2.*Hgrid.^2))];
 end

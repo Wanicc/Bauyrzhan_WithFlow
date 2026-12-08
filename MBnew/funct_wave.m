@@ -1,7 +1,7 @@
 function [h,hx,hy,hdot] = funct_wave(tp,xp,yp,param)
 Omega=param{4}; Me=param{8}; tauf=param{9}; kf=param{10};
 tpvec=param{11}; xpvec=param{12}; ypvec=param{13}; A=param{14};
-xi=param{16};
+xi=param{16}; Rd=param{19}; % Rd: drop radius in units of the length scale
 %
 rn=sqrt((xp-xpvec(:)).^2+(yp-ypvec(:)).^2);
 rn(rn==0)=eps;
@@ -45,12 +45,12 @@ else
         K0=besselk(0,xi.*rn);
     
         temp = A.*cos(Omega.*(tp)./2).*exp(-(tp-tpvec)./(Me*tauf))./sqrt(tp-tpvec).*heaviside(tp-tpvec);
-        h = temp.*J0.*(1+(xi.*rn.*K1-1).*exp(-1./rn.^2));
+        h = temp.*J0.*(1+(xi.*rn.*K1-1).*exp(-(Rd./rn).^2));
         hdot = -h.*(Omega./2.*tan(Omega*(tp)/2)-1/(tauf*Me)+1/2/(tp-tpvec))';
         %
         tempB=temp.*...
-            (kf.*J1.*(1+(rn.*xi.*K1-1).*exp(-1./rn.^2))-...
-              (exp(-1./rn.^2)./rn.^3).*J0.*(-2-rn.^4*xi.^2.*K0+2.*rn.*xi.*K1));
+            (kf.*J1.*(1+(rn.*xi.*K1-1).*exp(-(Rd./rn).^2))-...
+              (exp(-(Rd./rn).^2)./rn.^3).*J0.*(-2*Rd^2-rn.^4*xi.^2.*K0+2*Rd^2.*rn.*xi.*K1));
         %--------------------------------------
         %
         hx = -((xp-xpvec(:))./rn).*tempB;

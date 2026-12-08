@@ -1,6 +1,7 @@
 function plot_wavefield(t,x,y,param)
 
-[X,Y]=meshgrid(linspace(x-30,x+30,50),linspace(y-30,y+30,50));
+w=2.5*2*pi/param{10}; % half-width: 2.5 Faraday wavelengths
+[X,Y]=meshgrid(linspace(x-w,x+w,50),linspace(y-w,y+w,50));
 
 H=zeros(size(X));
 for ii = 1:size(X,1)

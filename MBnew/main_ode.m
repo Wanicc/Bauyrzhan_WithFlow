@@ -3,8 +3,9 @@
 tpvec=zeros(Nbounces,1); xpvec=zeros(Nbounces,1); ypvec=zeros(Nbounces,1);
 zpvec=zeros(Nbounces,1); A=zeros(Nbounces,1);
 % rng(1);
-x0 = 0; y0 = 0; z0 = 1; t0=0;
-u0 = (1e-3)*(2*rand()-1); v0 = 0; w0 = 0;
+% z0 = one drop radius; u0 = same small kick as before (1e-3 R*omega_d), in Faraday units
+x0 = 0; y0 = 0; z0 = Rd; t0=0;
+u0 = (1e-3)*Rd*wT*(2*rand()-1); v0 = 0; w0 = 0;
 %
 % define time interval
 tmin = 0; tmax = 600*tauf; dt=.005*tauf;
@@ -19,13 +20,14 @@ end
 exit_handle=0; i=0; tcont=[]; xcont=[]; ycont=[]; zcont=[]; Ucont=[]; S_vec=[]; t_vec=[]; Fnvec=[]; Phi_vec=[]; nrec=0;
 ucont=[]; nrec=0; Fcont=[];
 while exit_handle==0
-    param={D,C,Bo,Omega,Gamma,Ch,Oha,Me,tauf,kf,...
-    tpvec,xpvec,ypvec,A,zpvec,xi,beta1,epsilon};
+    param={D_F,C_F,G,Omega,Gamma,Ch_F,Oha_F,Me,tauf,kf,...
+    tpvec,xpvec,ypvec,A,zpvec,xi,beta1,epsilon,Rd};
     %
     i=i+1;
     %
     % Solve ODEs
-    opts = odeset('Events', @(t,f) myEvent(t,f,param), 'RelTol',1e-10);
+    % AbsTol: the ode45 default (1e-6) in drop units, i.e. the same physical accuracy as before
+    opts = odeset('Events', @(t,f) myEvent(t,f,param), 'RelTol',1e-10, 'AbsTol',1e-6*Rd*[1 wT 1 wT 1 wT]);
     [t,f] = ode45(@(t,f) funct_coupled(t,f,param),t0:dt:tmax,[z0,w0,x0,u0,y0,v0],opts);
     z=f(:,1); w=f(:,2); x=f(:,3); u=f(:,4); y=f(:,5); v=f(:,6);
     %
@@ -45,8 +47,8 @@ while exit_handle==0
         Phi_vec=[Phi_vec;mod(trapz(t,Fn.*Omega.*t/2)/trapz(t,Fn),2*pi)];
         t_vec=[t_vec;trapz(t,Fn.*t)/trapz(t,Fn)];
         %
-        An=4/3*sqrt(2*pi*Ohe)*kf^3/(3*kf^2+Bo)*(trapz(t,Fn.*sin(Omega*(t/2))));
-        % An=4*kc^2/(3*Omega)*sqrt(pi/beta1)*(trapz(t,Fn.*sin(Omega*(t/2))));
+        An=Aprefac*(trapz(t,Fn.*sin(Omega*(t/2))));
+        % (drop-unit version) An=4*kc^2/(3*Omega)*sqrt(pi/beta1)*(trapz(t,Fn.*sin(Omega*(t/2))));
         A=[An;A(1:end-1)];
     end
     %
@@ -66,9 +68,9 @@ while exit_handle==0
             clf
             plot_wavefield(t(inds_time(1)),x(inds_time(1)),y(inds_time(1)),param);
             hold on;
-            plot3(x(inds_time(1)),y(inds_time(1)),z(inds_time(1))+1,'ro','MarkerFaceColor','r')
+            plot3(x(inds_time(1)),y(inds_time(1)),z(inds_time(1))+Rd,'ro','MarkerFaceColor','r')
             view(2); axis equal tight;
-            clim([-0.07 0.07])
+            clim([-0.07 0.07]*Rd)
             frame = getframe(gcf);
             writeVideo(vidRec,frame);
         end

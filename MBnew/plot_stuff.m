@@ -3,7 +3,7 @@ temp=A(2:end).*exp(-(tp-tpvec(2:end))/(Me*tauf))./sqrt(tp-tpvec(2:end)).*heavisi
 
 %***********************************
 % Plot things
-zb=-Gamma*Bo/(Omega^2)*sin(Omega*tcont);
+zb=-Gamma*G/(Omega^2)*sin(Omega*tcont);
 
 % tempinds=find(tcont*Omega./(2*pi)>(max(t)*Omega./(2*pi)-100));
 % pdrop = seqperiod(zcont(tempinds),0.01*(max(zcont(tempinds))-min(zcont(tempinds))));
@@ -23,8 +23,8 @@ plot(tcont./tauf,zb,'b-');
 plot(tpvec./tauf,zpvec,'bo');
 xlim([max(t)./tauf-5 max(t)./tauf])
 xlabel('$\tau/\tau_F$','Interpreter','latex')
-ylabel('$z$','Interpreter','latex')
-ylim([-1 2])
+ylabel('$z/\lambda_F$','Interpreter','latex')
+ylim([-1 2]*Rd)
 
 % subplot(2,4,2)
 % % plot(xcont,ycont,'k-','LineWidth',2); hold on
@@ -41,10 +41,10 @@ ylabel('$p(\Phi_f)$','Interpreter','latex');
 
 subplot(2,4,3)
 % plot(tcont./tauf,Ucont)
-plot(tcont./tauf,ucont.*omega_d.*R*1e3)
+plot(tcont./tauf,ucont.*L./T*1e3)
 % xlim([tmax./tauf-50 tmax./tauf])
 xlabel('$\tau/\tau_F$','Interpreter','latex')
-ylabel('$U$','Interpreter','latex')
+ylabel('$U$ (mm/s)','Interpreter','latex')
 
 % subplot(2,4,4)
 % inds_strobe=find(islocalmin(mod(tcont./tauf-1.401/2,1)));
@@ -67,8 +67,8 @@ plot_wavefield(tcont(inds_strobe(end)),xcont(inds_strobe(end)),ycont(inds_strobe
 view(2)
 axis equal tight
 grid off
-xlabel('$x$','Interpreter','latex')
-ylabel('$y$','Interpreter','latex')
+xlabel('$x/\lambda_F$','Interpreter','latex')
+ylabel('$y/\lambda_F$','Interpreter','latex')
 colorbar; % clim([-0.05 0.05]);
 
 subplot(2,4,7)
