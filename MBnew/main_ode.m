@@ -10,6 +10,20 @@ u0 = (1e-3)*Rd*wT*(2*rand()-1); v0 = 0; w0 = 0;
 % define time interval
 tmin = 0; tmax = 600*tauf; dt=.005*tauf;
 %
+% band-pass wave field on a grid (see NewWavefield/ and bandpass_params.m)
+use_bp = strcmp(wave_model,'bandpass');
+Wa = [];
+if use_bp
+    Pw = bp_grid;
+    Pw.muC = muC; Pw.mupp = mupp; Pw.kC = kC; Pw.Ufun = Ufun;
+    Pw.walls = strcmp(flow_profile,'channel');
+    if Pw.walls % channel of half-width w_ch centred at y = 0
+        Pw.w = w_ch; Pw.dy = w_ch/16;
+    end
+    Wfield = wave_init(Pw);
+    Wfield.t = t0;
+end
+%
 video_flag=false;
 if video_flag
     vidRec = VideoWriter('strobed_video','MPEG-4');
@@ -20,8 +34,12 @@ end
 exit_handle=0; i=0; tcont=[]; xcont=[]; ycont=[]; zcont=[]; Ucont=[]; S_vec=[]; t_vec=[]; Fnvec=[]; Phi_vec=[]; nrec=0;
 ucont=[]; nrec=0; Fcont=[];
 while exit_handle==0
+    if use_bp, Wa = wave_active(Wfield); end % envelope snapshot at Wfield.t <= t0 + dt_wave
+    % 19-20: wave model and band-pass snapshot; 21-22: surface flow U(y) and
+    % air-flow fraction, for the droplet dynamics (not used in funct_coupled yet)
     param={D_F,C_F,G,Omega,Gamma,Ch_F,Oha_F,Me,tauf,kf,...
-    tpvec,xpvec,ypvec,A,zpvec,xi,beta1,epsilon};
+    tpvec,xpvec,ypvec,A,zpvec,xi,beta1,epsilon,...
+    wave_model,Wa,Ufun,alpha_air};
     %
     i=i+1;
     %
@@ -38,6 +56,14 @@ while exit_handle==0
     tcont=[tcont;t(2:end)]; xcont=[xcont;x(2:end)]; ycont=[ycont;y(2:end)]; zcont=[zcont;z(2:end)];
     ucont=[ucont;u(2:end)]; Ucont=[Ucont;sqrt(u(2:end).^2+v(2:end).^2)];
     %
+    % advance the band-pass envelope to (just past) the end of this segment,
+    % so the impact below has a non-negative age
+    if use_bp
+        while Wfield.t < t(end) - 1e-9*tauf
+            Wfield = wave_step(Wfield);
+        end
+    end
+    %
     if sum(Fn)>0
         tpvec=[trapz(t,Fn.*t)/trapz(t,Fn);tpvec(1:end-1)];
         xpvec=[trapz(t,Fn.*x)/trapz(t,Fn);xpvec(1:end-1)];
@@ -47,8 +73,14 @@ while exit_handle==0
         Phi_vec=[Phi_vec;mod(trapz(t,Fn.*Omega.*t/2)/trapz(t,Fn),2*pi)];
         t_vec=[t_vec;trapz(t,Fn.*t)/trapz(t,Fn)];
         %
-        An=Aprefac*(trapz(t,Fn.*sin(Omega*(t/2))));
-        % (drop-unit version) An=4*kc^2/(3*Omega)*sqrt(pi/beta1)*(trapz(t,Fn.*sin(Omega*(t/2))));
+        if use_bp
+            % band-pass source, PDF eq. (6) (see bandpass_params.m)
+            An=Aprefac_bp*(trapz(t,Fn.*sin(Omega*(t/2))));
+            Wfield = wave_add_impact(Wfield, An, xpvec(1), ypvec(1), tpvec(1));
+        else
+            An=Aprefac*(trapz(t,Fn.*sin(Omega*(t/2))));
+            % (drop-unit version) An=4*kc^2/(3*Omega)*sqrt(pi/beta1)*(trapz(t,Fn.*sin(Omega*(t/2))));
+        end
         A=[An;A(1:end-1)];
     end
     %

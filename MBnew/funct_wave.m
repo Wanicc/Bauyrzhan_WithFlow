@@ -1,4 +1,10 @@
 function [h,hx,hy,hdot] = funct_wave(tp,xp,yp,param)
+% band-pass wave model (NewWavefield/), selected by wave_model in main.m
+if numel(param)>=19 && strcmp(param{19},'bandpass')
+    [h,hx,hy,hdot] = funct_wave_bp(tp,xp,yp,param{20},param{4});
+    return
+end
+%
 Omega=param{4}; Me=param{8}; tauf=param{9}; kf=param{10};
 tpvec=param{11}; xpvec=param{12}; ypvec=param{13}; A=param{14};
 xi=param{16};

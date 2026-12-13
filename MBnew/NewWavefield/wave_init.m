@@ -16,10 +16,12 @@ function W = wave_init(P)
 %     Ufun    handle, surface flow U(y) along x, for |y| <= w
 %     dt      wave time step (e.g. 1/20)
 %     kmin,kmax (optional) annulus limits, default 0.5*kF and 1.5*kF
+%     kC      (optional) centre of mu(k), PDF eq. (3); default kF
 %     walls   (optional) default true
 
 if ~isfield(P,'walls'), P.walls = true; end
 kF = 2*pi;
+if ~isfield(P,'kC'), P.kC = kF; end
 if ~isfield(P,'kmin'), P.kmin = 0.5*kF; end
 if ~isfield(P,'kmax'), P.kmax = 1.5*kF; end
 
@@ -37,7 +39,7 @@ W.kx = kx; W.ky = ky.';
 K = hypot(KX,KY);
 W.KX = KX; W.KY = KY;
 W.mask = (K > P.kmin) & (K < P.kmax);
-W.MU   = P.muC + 0.5*P.mupp*(K - kF).^2;   % band-pass decay rate
+W.MU   = P.muC + 0.5*P.mupp*(K - P.kC).^2; % band-pass decay rate
 W.MU(~W.mask) = 0;
 W.muC = P.muC; W.mupp = P.mupp;
 
