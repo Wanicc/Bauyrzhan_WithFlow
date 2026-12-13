@@ -1,4 +1,13 @@
 %******************************************
+% defaults for callers that do not set the wave/flow options (main_function,
+% Figure_*.m): the original model, i.e. old waves, no flow, fixed-point hdot
+if ~exist('wave_model','var'),      wave_model = 'old';      end
+if ~exist('Ufun','var'),            Ufun = @(y) 0*y;          end
+if ~exist('alpha_air','var'),       alpha_air = 1;            end
+if ~exist('hdot_along_drop','var'), hdot_along_drop = false;  end
+if ~exist('flow_profile','var'),    flow_profile = 'uniform'; end
+%
+%******************************************
 % initial conditions
 tpvec=zeros(Nbounces,1); xpvec=zeros(Nbounces,1); ypvec=zeros(Nbounces,1);
 zpvec=zeros(Nbounces,1); A=zeros(Nbounces,1);
@@ -36,10 +45,10 @@ ucont=[]; nrec=0; Fcont=[];
 while exit_handle==0
     if use_bp, Wa = wave_active(Wfield); end % envelope snapshot at Wfield.t <= t0 + dt_wave
     % 19-20: wave model and band-pass snapshot; 21-22: surface flow U(y) and
-    % air-flow fraction, for the droplet dynamics (not used in funct_coupled yet)
+    % air-flow fraction for the droplet drag; 23: compression rate along the drop
     param={D_F,C_F,G,Omega,Gamma,Ch_F,Oha_F,Me,tauf,kf,...
     tpvec,xpvec,ypvec,A,zpvec,xi,beta1,epsilon,...
-    wave_model,Wa,Ufun,alpha_air};
+    wave_model,Wa,Ufun,alpha_air,hdot_along_drop};
     %
     i=i+1;
     %
