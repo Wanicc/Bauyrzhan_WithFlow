@@ -1,0 +1,21 @@
+function W = wave_add_impact(W, A, xi, yi, ti)
+%WAVE_ADD_IMPACT  Add the standing wave of one impact to the envelope.
+%   A      amplitude in band-pass normalisation (see note below)
+%   xi,yi  impact location (force-weighted, as in Primkulov)
+%   ti     impact time (force-weighted); must satisfy ti <= W.t.
+%   The wave is inserted with its correct age W.t - ti: damped by
+%   exp(-mu(k)*age) and carried age*U(yi) downstream.
+%
+%   Normalisation: the band-pass kernel at the impact point is
+%       H(0,t) = A * kF/sqrt(2*pi*mupp*t) * exp(-muC*t),
+%   whereas Primkulov's Eq. (4) has A_P * t^(-1/2) * exp(-t/(T_F Me)).
+%   So A = A_P * sqrt(2*pi*mupp)/kF  (with t^(-1/2) in the same time units).
+age = W.t - ti;
+if age < 0, error('wave_add_impact: impact time is after current wave time'); end
+xc = xi + W.Ufun(yi)*age;                       % centre drifts along its streamline
+src = exp(-1i*(W.KX*xc + W.KY*yi));
+if W.walls                                      % Neumann image across y = +w
+    src = src + exp(-1i*(W.KX*xc + W.KY*(2*W.w - yi)));
+end
+W.Hhat = W.Hhat + A/(W.dx*W.dy) * src .* exp(-W.MU*age) .* W.mask;
+end

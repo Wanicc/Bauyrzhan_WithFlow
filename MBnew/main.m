@@ -19,6 +19,10 @@ ratio = 0.99;
 Gamma=ratio*Gammaf;
 %
 %******************************************
+% Background flow parameters
+U0= 0;
+%
+%******************************************
 % dimensionless parameters: lengths in Faraday wavelengths,
 % time in Faraday periods (see faraday_params.m)
 faraday_params
