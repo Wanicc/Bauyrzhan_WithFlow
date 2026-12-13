@@ -21,7 +21,7 @@ exit_handle=0; i=0; tcont=[]; xcont=[]; ycont=[]; zcont=[]; Ucont=[]; S_vec=[]; 
 ucont=[]; nrec=0; Fcont=[];
 while exit_handle==0
     param={D_F,C_F,G,Omega,Gamma,Ch_F,Oha_F,Me,tauf,kf,...
-    tpvec,xpvec,ypvec,A,zpvec,xi,beta1,epsilon,Rd};
+    tpvec,xpvec,ypvec,A,zpvec,xi,beta1,epsilon};
     %
     i=i+1;
     %

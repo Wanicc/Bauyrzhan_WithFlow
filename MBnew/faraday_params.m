@@ -12,10 +12,10 @@
 %                        omega_d as in Table I of Primkulov et al. (2025)
 %         Gamma, Gammaf  driving acceleration and Faraday threshold (in g)
 %
-% The wave/bath parameters (kf, Omega, tauf, G, epsilon, Me) depend only on
-% the fluid and the driving, not on R. The drop radius still enters the
-% model through the drop's mass and contact model: D_F, C_F, Ch_F, Oha_F,
-% Aprefac, Rd and xi depend on R.
+% The wave/bath parameters (kf, Omega, tauf, G, epsilon, Me, xi) depend only
+% on the fluid and the driving, not on R. The drop radius still enters the
+% model through the drop's mass and contact model: D_F, C_F, Ch_F, Oha_F
+% and Aprefac depend on R (Rd sets the initial height and solver tolerances).
 
 %------------------------------------------
 % Faraday scales (independent of R)
@@ -64,9 +64,9 @@ beta1 = beta*T/L^2;
 % Equals 4/3*sqrt(2*pi*Ohe)*kf^3/(3kf^2+Bo) of the drop-unit model, converted.
 Aprefac = 4/3*sqrt(2*pi*nu_e*T)*rho_o*R^3*k_F^3/((3*sigma*k_F^2+rho_o*g)*T^2);
 %
-% Spatial damping coefficient. The expression in Table I of the paper,
-% sqrt(2eps^2/(kf^2*Ohe*tauf*Me*(1+2eps^2))), evaluates to xi_R below. That
-% value does not depend on R, and the drop-unit model uses it in units of 1/R.
-% Here it is converted to units of 1/L, which keeps the original model.
-xi_R = sqrt(1/(k_F^2*beta*T_F*Me));
-xi   = xi_R/Rd;
+% Spatial damping coefficient, following Couchman, Turton & Bush (JFM 2019),
+% Table 1 and eq. (B 6): xi_d = 2*sqrt(beta_C/(T_F*Me)) [1/m], where
+% beta_C = 2eps^2/(nu_e*(1+2eps^2)) = 1/beta. Converted to units of 1/L.
+% (Table I of Primkulov et al. 2025 gives half of Couchman's value, and the
+% drop-unit code read it in units of 1/R instead of 1/kF.)
+xi = 2*L/sqrt(beta*T_F*Me);

@@ -7,7 +7,7 @@ rho_o=949; rho_a=1.2;
 sigma=20.6e-3; g=9.81;
 mu_a=1.81e-5; mu_o=0.019;
 freq=80;
-R=.38e-3; % still needed: drop mass, contact model and drag
+R=.38e-3; 
 % R=(0.8/2/pi/freq*sqrt(sigma/rho_o))^(2/3);
 %
 %******************************************
