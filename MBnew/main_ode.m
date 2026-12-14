@@ -6,6 +6,14 @@ if ~exist('Ufun','var'),            Ufun = @(y) 0*y;          end
 if ~exist('alpha_air','var'),       alpha_air = 1;            end
 if ~exist('hdot_along_drop','var'), hdot_along_drop = false;  end
 if ~exist('flow_profile','var'),    flow_profile = 'uniform'; end
+% run options (used by tests/): run length [T_F], wave-grid spacing across a
+% channel, initial y, start moving with the local flow, stop near a wall
+if ~exist('tmax_TF','var'),         tmax_TF = 600;            end
+if ~exist('channel_dy','var'),      channel_dy = [];          end
+if ~exist('y0_init','var'),         y0_init = 0;              end
+if ~exist('comoving_start','var'),  comoving_start = false;   end
+if ~exist('y_stop','var'),          y_stop = Inf;             end
+if ~exist('kick_mms','var'),        kick_mms = [];            end % initial speed relative to the flow, +x
 %
 %******************************************
 % initial conditions
@@ -15,9 +23,12 @@ zpvec=zeros(Nbounces,1); A=zeros(Nbounces,1);
 % z0 = one drop radius; u0 = same small kick as before (1e-3 R*omega_d), in Faraday units
 x0 = 0; y0 = 0; z0 = Rd; t0=0;
 u0 = (1e-3)*Rd*wT*(2*rand()-1); v0 = 0; w0 = 0;
+y0 = y0_init;
+if comoving_start, u0 = Ufun(y0) + abs(u0); end % local flow speed + small kick in +x
+if ~isempty(kick_mms), u0 = Ufun(y0) + kick_mms*1e-3*T/L; end % push that sets the walking direction
 %
 % define time interval
-tmin = 0; tmax = 600*tauf; dt=.005*tauf;
+tmin = 0; tmax = tmax_TF*tauf; dt=.005*tauf;
 %
 % band-pass wave field on a grid (see waves_bandpass/)
 use_bp = strcmp(wave_model,'bandpass');
@@ -28,6 +39,7 @@ if use_bp
     Pw.walls = strcmp(flow_profile,'channel');
     if Pw.walls % channel of half-width w_ch centred at y = 0
         Pw.w = w_ch; Pw.dy = w_ch/16;
+        if ~isempty(channel_dy), Pw.dy = channel_dy; end
     end
     Wfield = wave_init(Pw);
     Wfield.t = t0;
@@ -96,7 +108,7 @@ while exit_handle==0
     z0=z(end); w0=w(end); x0=x(end); u0=u(end); y0=y(end); v0=v(end);
     t0=t(end);
     %
-    if t0>=tmax-dt
+    if t0>=tmax-dt || abs(y0)>y_stop
         exit_handle=1;
     end
 %     plot_stuff

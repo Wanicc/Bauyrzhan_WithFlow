@@ -42,6 +42,9 @@ ylabel('$p(\Phi_f)$','Interpreter','latex');
 subplot(2,4,3)
 % plot(tcont./tauf,Ucont)
 plot(tcont./tauf,ucont.*L./T*1e3)
+if exist('Ufun','var') % local surface flow speed at the drop
+    hold on; plot(tcont./tauf,Ufun(ycont).*L./T*1e3,'k--'); hold off
+end
 % xlim([tmax./tauf-50 tmax./tauf])
 xlabel('$\tau/\tau_F$','Interpreter','latex')
 ylabel('$U$ (mm/s)','Interpreter','latex')
@@ -57,8 +60,15 @@ ylabel('$U$ (mm/s)','Interpreter','latex')
 % colorbar; clim([-0.05 0.05]);
 
 subplot(2,4,5)
-plot(temp)
-ylabel('$A_n e^{\frac{\tau-\tau_n}{\tau_f M_e}}$','Interpreter','latex')
+if exist('wave_model','var') && strcmp(wave_model,'bandpass')
+    % band-pass memory decay (no 1/sqrt(age) factor on the source amplitude)
+    temp=A(2:end).*exp(-(tp-tpvec(2:end))/(Me_bp*tauf)).*(tpvec(2:end)>0);
+    plot(temp)
+    ylabel('$A_n e^{-\frac{\tau-\tau_n}{\tau_F M_e}}$ (band-pass)','Interpreter','latex')
+else
+    plot(temp)
+    ylabel('$A_n e^{-\frac{\tau-\tau_n}{\tau_F M_e}}/\sqrt{\tau-\tau_n}$','Interpreter','latex')
+end
 xlabel('$n$','Interpreter','latex')
 
 subplot(2,4,6)
@@ -73,9 +83,9 @@ colorbar; % clim([-0.05 0.05]);
 
 subplot(2,4,7)
 plot(tcont./tauf,Fnvec)
-xlabel('$n$','Interpreter','latex')
+xlabel('$\tau/\tau_F$','Interpreter','latex')
 ylabel('$F_N$','Interpreter','latex')
-xlim([max(t)*Omega./(2*pi)-10 max(t)*Omega./(2*pi)])
+xlim([max(t)./tauf-5 max(t)./tauf])
 
 subplot(2,4,8)
 plot(t_vec./tauf,Phi_vec,'.')
