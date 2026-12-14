@@ -37,10 +37,9 @@ hdot_along_drop = true;
 %******************************************
 % Wave model
 wave_model = 'bandpass';   % 'old':      Primkulov kernel (funct_wave.m)
-                           % 'bandpass': Faraday band-pass envelope on a grid (NewWavefield/)
-bp_memory  = 'ratio';      % 'ratio':    mu_C from Gamma/Gamma_F,bp = ratio (PDF sec 2.1)
-                           % 'matchMe':  mu_C = 1/Me, same memory as the old model
-bp_grid    = struct('Lx',40,'w',10,'dx',1/8,'dy',1/8,'dt',1/20); % periodic box Lx x 4w [lambda_F], wave step [T_F]
+                           % 'bandpass': Faraday band-pass envelope on a grid (NewWavefield/),
+                           %             at Gamma/Gamma_F,bp = ratio with nu_e = 0.8*nu (bandpass_params.m)
+bp_grid   = struct('Lx',40,'w',10,'dx',1/8,'dy',1/8,'dt',1/20); % periodic box Lx x 4w [lambda_F], wave step [T_F]
 %
 %******************************************
 % dimensionless parameters: lengths in Faraday wavelengths,
@@ -62,9 +61,9 @@ end
 switch wave_model
     case 'bandpass'
         bandpass_params
-        fprintf('Band-pass waves: Gamma_F,bp = %.3f g, Gamma_bp = %.3f g, kC/kF = %.4f\n', ...
-                Gammaf_bp, Gamma_bp, kC/kf);
-        fprintf('  mu_C = %.4g /T_F (Me_bp = %.1f, old Me = %.1f), mu''''_C = %.4g lambda_F^2/T_F\n', ...
+        fprintf('Band-pass waves: Gamma_F,bp = %.3f g (drop: Gammaf = %.3f g), Gamma_bp = %.3f g, kC/kF = %.4f\n', ...
+                Gammaf_bp, Gammaf, Gamma_bp, kC/kf);
+        fprintf('  mu_C = %.4g /T_F (Me_bp = %.1f; old-model Me = %.1f), mu''''_C = %.4g lambda_F^2/T_F\n', ...
                 muC, Me_bp, Me, mupp);
     case 'old'
         if Uc ~= 0 || strcmp(flow_profile,'channel')
