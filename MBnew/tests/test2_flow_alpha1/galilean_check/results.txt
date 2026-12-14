@@ -1,0 +1,21 @@
+Same fluid-frame start: with flow (Uc = -5.153 mm/s) vs without
+  steady speed relative to the flow: 10.2500 vs 10.3063 mm/s
+  t =    1 T_F: |x_fluid(flow) - x(no flow)| = 4.45e-10 lambda_F
+  t =    2 T_F: |x_fluid(flow) - x(no flow)| = 5.63e-10 lambda_F
+  t =    5 T_F: |x_fluid(flow) - x(no flow)| = 2.76e-09 lambda_F
+  t =   10 T_F: |x_fluid(flow) - x(no flow)| = 3.84e-08 lambda_F
+  t =   20 T_F: |x_fluid(flow) - x(no flow)| = 5.77e-05 lambda_F
+  t =   40 T_F: |x_fluid(flow) - x(no flow)| = 4.69e-04 lambda_F
+  t =   80 T_F: |x_fluid(flow) - x(no flow)| = 2.35e-04 lambda_F
+  t =  150 T_F: |x_fluid(flow) - x(no flow)| = 1.21e-02 lambda_F
+  t =  300 T_F: |x_fluid(flow) - x(no flow)| = 5.63e-02 lambda_F
+  t =  599 T_F: |x_fluid(flow) - x(no flow)| = 1.45e-01 lambda_F
+
+No flow, initial speed -> steady speed [mm/s], mean impact phase mod pi
+   2.50 -> 10.3065   1.4036
+   4.90 -> 10.2503   1.4080
+   5.00 -> 10.3064   1.4036
+   5.05 -> 10.2504   1.4080
+   5.20 -> 10.3062   1.4036
+   5.30 -> 10.2503   1.4080
+   7.70 -> 10.2504   1.4080
