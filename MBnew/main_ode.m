@@ -19,7 +19,7 @@ u0 = (1e-3)*Rd*wT*(2*rand()-1); v0 = 0; w0 = 0;
 % define time interval
 tmin = 0; tmax = 600*tauf; dt=.005*tauf;
 %
-% band-pass wave field on a grid (see NewWavefield/ and bandpass_params.m)
+% band-pass wave field on a grid (see waves_bandpass/)
 use_bp = strcmp(wave_model,'bandpass');
 Wa = [];
 if use_bp

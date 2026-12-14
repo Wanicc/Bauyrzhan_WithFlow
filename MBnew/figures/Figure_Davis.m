@@ -1,4 +1,5 @@
 close all; clear; clc;
+addpath(genpath(fullfile(fileparts(mfilename('fullpath')),'..'))); % model folders (core, waves_*, analysis)
 
 load('data_999.mat')
 

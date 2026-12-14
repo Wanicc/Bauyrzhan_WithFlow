@@ -1,6 +1,6 @@
 close all; clear; clc;
 tic
-addpath(fullfile(fileparts(mfilename('fullpath')),'NewWavefield'));
+addpath(genpath(fileparts(mfilename('fullpath')))); % model folders (core, waves_*, analysis)
 %
 %******************************************
 % parameters
@@ -36,8 +36,8 @@ hdot_along_drop = true;
 %
 %******************************************
 % Wave model
-wave_model = 'bandpass';   % 'old':      Primkulov kernel (funct_wave.m)
-                           % 'bandpass': Faraday band-pass envelope on a grid (NewWavefield/),
+wave_model = 'bandpass';   % 'old':      Primkulov kernel (waves_old/)
+                           % 'bandpass': Faraday band-pass envelope on a grid (waves_bandpass/),
                            %             at Gamma/Gamma_F,bp = ratio with nu_e = 0.8*nu (bandpass_params.m)
 bp_grid   = struct('Lx',40,'w',10,'dx',1/8,'dy',1/8,'dt',1/20); % periodic box Lx x 4w [lambda_F], wave step [T_F]
 %

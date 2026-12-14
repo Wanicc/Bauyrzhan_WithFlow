@@ -1,10 +1,6 @@
-function [h,hx,hy,hdot] = funct_wave(tp,xp,yp,param)
-% band-pass wave model (NewWavefield/), selected by wave_model in main.m
-if numel(param)>=19 && strcmp(param{19},'bandpass')
-    [h,hx,hy,hdot] = funct_wave_bp(tp,xp,yp,param{20},param{4});
-    return
-end
-%
+function [h,hx,hy,hdot] = funct_wave_old(tp,xp,yp,param)
+%FUNCT_WAVE_OLD  Primkulov et al. (2025) wave kernel: a sum of spatially
+% damped J0 waves, one per past impact. Called through core/funct_wave.m.
 Omega=param{4}; Me=param{8}; tauf=param{9}; kf=param{10};
 tpvec=param{11}; xpvec=param{12}; ypvec=param{13}; A=param{14};
 xi=param{16};

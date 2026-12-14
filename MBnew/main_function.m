@@ -1,4 +1,5 @@
 function [tcont,xcont]=main_function
+addpath(genpath(fileparts(mfilename('fullpath')))); % model folders (core, waves_*, analysis)
 %
 %******************************************
 % parameters

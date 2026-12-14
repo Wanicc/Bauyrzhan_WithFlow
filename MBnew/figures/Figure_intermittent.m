@@ -1,6 +1,7 @@
 close all; clear; clc;
+addpath(genpath(fullfile(fileparts(mfilename('fullpath')),'..'))); % model folders (core, waves_*, analysis)
 
-load('data_chaotic.mat')
+load('data_intermittent.mat')
 
 figure('Position',[10 10 600 400])
 subplot(2,2,1)
