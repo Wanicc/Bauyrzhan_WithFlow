@@ -24,7 +24,7 @@ if spatial_damping==false
         %
         temp = A.*cos(Omega.*(tp)./2).*exp(-(tp-tpvec)./(Me*tauf))./sqrt(tp-tpvec).*heaviside(tp-tpvec);
         h = temp.*J0;
-        hdot = - h.*(Omega./2.*tan(Omega*(tp)/2)-1/(tauf*Me)+1/2/(tp-tpvec));
+        hdot = -h.*(Omega./2.*tan(Omega*(tp)/2)+1/(tauf*Me)+1/2./(tp-tpvec)); % d/dtau of cos*exp(-age/(tauf*Me))/sqrt(age)
         %
         hx = -temp.*J1.*kf.*(xp-xpvec(:))./rn;
         hy = -temp.*J1.*kf.*(yp-ypvec(:))./rn;
@@ -49,7 +49,7 @@ else
     
         temp = A.*cos(Omega.*(tp)./2).*exp(-(tp-tpvec)./(Me*tauf))./sqrt(tp-tpvec).*heaviside(tp-tpvec);
         h = temp.*J0.*(1+(xi.*rn.*K1-1).*exp(-(rc./rn).^2));
-        hdot = -h.*(Omega./2.*tan(Omega*(tp)/2)-1/(tauf*Me)+1/2/(tp-tpvec))';
+        hdot = -h.*(Omega./2.*tan(Omega*(tp)/2)+1/(tauf*Me)+1/2./(tp-tpvec)); % d/dtau of cos*exp(-age/(tauf*Me))/sqrt(age)
         %
         tempB=temp.*...
             (kf.*J1.*(1+(rn.*xi.*K1-1).*exp(-(rc./rn).^2))-...
