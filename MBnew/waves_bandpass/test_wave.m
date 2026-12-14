@@ -54,3 +54,14 @@ P5 = P4; W5 = wave_init(P5); W5 = wave_add_impact(W5,1,10,0,0);
 for n=1:100, W5 = wave_step(W5); end
 [~,~,Hy0] = wave_eval(W5, 10.7, 0); [H0] = wave_eval(W5, 10.7, 0);
 fprintf('  Hy(0)/H = %.1e\n', Hy0/H0);
+
+fprintf('--- T6: channel with parabolic flow: each impact drifts at its local U(y_i)\n');
+w = 4; Uc = 0.5; Upar = @(y) Uc*(1-(y/w).^2);
+P6 = struct('Lx',40,'w',w,'dx',1/8,'dy',1/8,'muC',muC,'mupp',mupp,'Ufun',Upar,'dt',1/20,'walls',true);
+for yi = [0 2 -3]
+    W6 = wave_init(P6); W6 = wave_add_impact(W6, 1, 10, yi, 0);
+    for n = 1:40, W6 = wave_step(W6); end            % t = 2 T_F
+    xs = linspace(8,14,601); H6 = arrayfun(@(x) wave_eval(W6,x,yi), xs);
+    [~,i6] = max(H6);
+    fprintf('  impact at y = %+g: centre moved %.3f, U(y_i)*t = %.3f\n', yi, xs(i6)-10, Upar(yi)*W6.t);
+end

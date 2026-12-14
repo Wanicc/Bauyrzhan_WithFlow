@@ -30,7 +30,11 @@ ny = round(4*P.w/P.dy);          % y-period 4w: Neumann walls by even images
 W.dx = P.Lx/nx;  W.dy = 4*P.w/ny;
 W.nx = nx; W.ny = ny; W.w = P.w; W.walls = P.walls; W.kF = kF;
 W.x = (0:nx-1)*W.dx;                       % row vector
-W.y = (-P.w + (0:ny-1)*W.dy).';            % column vector, walls on nodes
+% Row j of ifft(Hhat) lies at y = (j-1)*dy: the Fourier phases exp(-i k.x) of
+% wave_add_impact and wave_eval use absolute coordinates, so the y-period
+% [0, 4w) holds the channel [-w, w] (rows 0..w and 3w..4w) and its mirror
+% image (w..3w). Walls at y = +-w lie on nodes when w/dy is an integer.
+W.y = ((0:ny-1)*W.dy).';                   % column vector, row positions
 
 kx = 2*pi/P.Lx   * [0:floor((nx-1)/2), -floor(nx/2):-1];
 ky = 2*pi/(4*P.w)* [0:floor((ny-1)/2), -floor(ny/2):-1];
@@ -43,11 +47,15 @@ W.MU   = P.muC + 0.5*P.mupp*(K - P.kC).^2; % band-pass decay rate
 W.MU(~W.mask) = 0;
 W.muC = P.muC; W.mupp = P.mupp;
 
-% flow profile on the extended y-grid (even about each wall => period 2w)
+% flow profile at the row positions. With walls: U(y) on the channel and its
+% mirror image U(2w - y) on the image half (even about each wall). Without
+% walls: U on the periodic interval [-2w, 2w).
 if P.walls
-    yy = mod(W.y + P.w, 2*P.w) - P.w;
+    yy = mod(W.y + P.w, 4*P.w) - P.w;      % in [-w, 3w)
+    im = yy > P.w;
+    yy(im) = 2*P.w - yy(im);               % image half -> [-w, w]
 else
-    yy = W.y;
+    yy = mod(W.y + 2*P.w, 4*P.w) - 2*P.w;  % in [-2w, 2w)
 end
 W.Ufun = P.Ufun;
 W.Uy = P.Ufun(yy);                         % ny x 1
