@@ -3,6 +3,7 @@
 % Figure_*.m): the original model, i.e. old waves, no flow, fixed-point hdot
 if ~exist('wave_model','var'),      wave_model = 'old';      end
 if ~exist('Ufun','var'),            Ufun = @(y) 0*y;          end
+if ~exist('Sfun','var'),            Sfun = @(x) 1 + 0*x;      end % flow scale along x (sloped bath)
 if ~exist('alpha_air','var'),       alpha_air = 1;            end
 if ~exist('hdot_along_drop','var'), hdot_along_drop = false;  end
 if ~exist('flow_profile','var'),    flow_profile = 'uniform'; end
@@ -34,8 +35,8 @@ zpvec=zeros(Nbounces,1); A=zeros(Nbounces,1);
 x0 = 0; y0 = 0; z0 = Rd; t0=0;
 u0 = (1e-3)*Rd*wT*(2*rand()-1); v0 = 0; w0 = 0;
 y0 = y0_init;
-if comoving_start, u0 = Ufun(y0) + abs(u0); end % local flow speed + small kick in +x
-if ~isempty(kick_mms), u0 = Ufun(y0) + kick_mms*1e-3*T/L; end % push that sets the walking direction
+if comoving_start, u0 = Sfun(x0)*Ufun(y0) + abs(u0); end % local flow speed + small kick in +x
+if ~isempty(kick_mms), u0 = Sfun(x0)*Ufun(y0) + kick_mms*1e-3*T/L; end % push that sets the walking direction
 %
 % define time interval
 tmin = 0; tmax = tmax_TF*tauf; dt=.005*tauf;
@@ -45,7 +46,7 @@ use_bp = strcmp(wave_model,'bandpass');
 Wa = [];
 if use_bp
     Pw = bp_grid;
-    Pw.muC = muC; Pw.mupp = mupp; Pw.kC = kC; Pw.Ufun = Ufun;
+    Pw.muC = muC; Pw.mupp = mupp; Pw.kC = kC; Pw.Ufun = Ufun; Pw.Sfun = Sfun;
     Pw.walls = strcmp(flow_profile,'channel');
     if Pw.walls % channel of half-width w_ch centred at y = 0
         Pw.w = w_ch; Pw.wall_bc = wall_bc; Pw.sponge = sponge;
@@ -71,10 +72,11 @@ ucont=[]; nrec=0; Fcont=[];
 while exit_handle==0
     if use_bp, Wa = wave_active(Wfield); end % envelope snapshot at Wfield.t <= t0 + dt_wave
     % 19-20: wave model and band-pass snapshot; 21-22: surface flow U(y) and
-    % air-flow fraction for the droplet drag; 23: compression rate along the drop
+    % air-flow fraction for the droplet drag; 23: compression rate along the
+    % drop; 24: flow scale S(x) along a sloped bath (flow = S(x)*U(y))
     param={D_F,C_F,G,Omega,Gamma,Ch_F,Oha_F,Me,tauf,kf,...
     tpvec,xpvec,ypvec,A,zpvec,xi,beta1,epsilon,...
-    wave_model,Wa,Ufun,alpha_air,hdot_along_drop};
+    wave_model,Wa,Ufun,alpha_air,hdot_along_drop,Sfun};
     %
     i=i+1;
     %

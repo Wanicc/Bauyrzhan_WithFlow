@@ -11,4 +11,5 @@ Wa.Hhat = W.Hhat(m);
 Wa.N    = W.nx*W.ny;     % ifft2 normalisation, as in wave_eval
 Wa.t    = W.t;
 Wa.Ufun = W.Ufun;
+Wa.Sfun = W.Sfun;
 end

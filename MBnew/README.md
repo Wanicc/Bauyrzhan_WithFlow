@@ -45,6 +45,35 @@ walker is slower (8.6 against 10.3 mm/s at Γ/Γ_F = 0.99, 6 mm beaches, s = 10/
 The channel grid uses dy = w_d/max(16, ⌈8 w_d⌉) ≤ λ_F/8 by default (w_d = w, or w + d with a sponge);
 `wave_init` stops with an error if the grid cannot hold the annulus up to 1.5 k_F.
 
+## Sloped bath (`depth` in `main.m`)
+
+The bath is deep enough that the waves and the drop do not feel the bottom directly
+(deep-water waves). The depth acts only through the background flow, as in the strobed
+model (`monochromatic-decay-diffusion-model/docs/depth_channel_flow.md`):
+
+- The channel walls fix the shape across y (parabolic, or uniform).
+- The flux Q is the same in every cross-section, so the centreline speed follows the local
+  depth: U_c(x) = 3Q/(4 w d*(x)), with d* = h − 0.63 w and w the half-width. Shallow
+  sections carry the same flux faster.
+- The flow is S(x)·U(y), with U(y) the usual profile at U_c,ref (the mean of U_c over x)
+  and S(x) = U_c(x)/U_c,ref.
+
+`core/sloped_bath.m` builds the geometry of the strobed model's depth study: a periodic bump
+of deep plateau | linear ramp | shallow plateau | linear ramp, with x = 0 in the middle of
+the deep plateau. Its period sets the wave-grid length `bp_grid.Lx`, and Q replaces `Uc_mms`.
+`depth = []` is the flat bath. It requires h_min/w ≥ 2.
+
+| Where | What changes |
+|---|---|
+| `waves_bandpass/wave_step.m` | Advection split as U(y)∂x (exact per row, as before) plus (S(x) − 1)U(y)∂x (RK4, pseudo-spectral), in the symmetric order A B D B A. With S = 1 the solver is unchanged. |
+| `wave_add_impact`, `wave_eval`, `funct_wave_bp` | the local flow S(x)U(y) for the drift of a new impact and for propagating the snapshot within a bounce |
+| `core/funct_coupled.m` | the drag acts relative to S(x)U(y), passed as `param{24}` |
+| `analysis/plot_stuff.m` | panel 4 shows the speed per bounce, the flow at the drop and the depth along the bump |
+
+`waves_bandpass/test_wave.m` T7 checks the scheme: constant S through the RK4 path matches
+the exact translation, the error falls at second order in dt, and a wave packet drifts along
+the characteristic dx/dt = S(x)U.
+
 ## Background documents
 - `../FaradayBandpass_Model.pdf`: the band-pass wave model.
 - `../Walker_Flow_Model_Derivation.pdf`: the coupling to the drop and the flow terms (eqs. 6 and 7 are implemented in `core/funct_coupled.m`).

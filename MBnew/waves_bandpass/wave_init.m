@@ -2,7 +2,7 @@ function W = wave_init(P)
 %WAVE_INIT  Faraday band-pass wave field on a channel grid (lab frame).
 %
 %   Physical wave height:   h(x,y,tau) = cos(2*pi*tau + phase0) * H(x,y,tau)
-%   Envelope equation:      H_t + U(y) H_x = -mu(|grad|) H - sigma(y) H
+%   Envelope equation:      H_t + S(x) U(y) H_x = -mu(|grad|) H - sigma(y) H
 %                                            + sum_i A_i delta(t-t_i) delta(x-x_i)
 %
 %   Units: lengths in lambda_F, times in T_F (so kF = 2*pi).
@@ -15,6 +15,9 @@ function W = wave_init(P)
 %     muC     decay rate at kC            = 1/Me
 %     mupp    curvature of mu(k) at kC    (lambda_F^2/T_F)
 %     Ufun    handle, surface flow U(y) along x, for |y| <= w
+%     Sfun    (optional) handle, scale of the flow along x: the flow is
+%             S(x)*U(y), periodic in x with period Lx (a sloped bath at
+%             constant flux, see core/sloped_bath.m). Default: S = 1.
 %     dt      wave time step (e.g. 1/20)
 %     kmin,kmax (optional) annulus limits, default 0.5*kF and 1.5*kF
 %     kC      (optional) centre of mu(k), PDF eq. (3); default kF
@@ -36,6 +39,11 @@ function W = wave_init(P)
 %   image, Dirichlet walls an odd one (wave_add_impact). U(y) and sigma(y)
 %   are even about the walls, and mu(|k|) is isotropic, so the solver keeps
 %   the parity of the initial field.
+%
+%   Flow that varies along x (Sfun): the advection is split as
+%   U(y) d/dx (exact per row, as without Sfun) plus (S(x)-1) U(y) d/dx,
+%   integrated with RK4 pseudo-spectrally (wave_step). With S = 1 the solver
+%   is unchanged.
 
 if ~isfield(P,'walls'), P.walls = true; end
 if ~isfield(P,'wall_bc') || isempty(P.wall_bc), P.wall_bc = 'neumann'; end
@@ -108,6 +116,23 @@ if ~isempty(P.sponge)
 end
 W.yfold = yy;
 W.Ufun = P.Ufun;
+% flow along x: S(x)*U(y), split into the exact part U(y) and the rest
+W.Sfun = @(x) ones(size(x));
+W.varflow = false;
+if isfield(P,'Sfun') && ~isempty(P.Sfun)
+    W.Sfun = P.Sfun;
+    dS = P.Sfun(W.x) - 1;                  % 1 x nx
+    if any(abs(dS) > 1e-12)
+        W.varflow = true;
+        W.dU = W.Uy * dS;                  % ny x nx, (S(x)-1)*U(y) on the grid
+        W.ikx = 1i*kx;
+        % explicit RK4 for i*k*dU: stable for dt*max|dU|*kmax_grid < 2.8
+        cfl = P.dt/2 * max(abs(W.dU(:))) * pi/W.dx;
+        if cfl > 1
+            error('wave_init: flow variation too strong for dt (dt/2*max|dU|*pi/dx = %.2f > 1)', cfl);
+        end
+    end
+end
 W.dt = P.dt;
 W.damp   = exp(-W.MU*P.dt) .* W.mask;      % exact damping over dt
 % exact half-step advection and sponge damping, per row (ny x nx)

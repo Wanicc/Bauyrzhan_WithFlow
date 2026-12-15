@@ -51,9 +51,10 @@ u_walk = (xu_s(find(in_s,1,'last')) - xu_s(find(in_s,1)))/(tw_s(end) - tw_s(1))*
 hs = plot(tcont./tauf,ucont.*mms,'Color',[0 0.447 0.741]); hold on
 lab_s = {'drop $\dot x_p$'};
 if exist('Ufun','var') % local surface flow speed at the drop
-    U_drop = trapz(tw_s, Ufun(yu_s(in_s)))/(tw_s(end) - tw_s(1))*mms;
-    hs(end+1) = plot(tcont./tauf,Ufun(ycont).*mms,'k--','LineWidth',1.2);
-    lab_s{end+1} = sprintf('flow at drop $U(y_p)$, mean %.2f mm/s', U_drop);
+    if ~exist('Sfun','var'), Sfun = @(x) 1 + 0*x; end % flow scale along a sloped bath
+    U_drop = trapz(tw_s, Sfun(xu_s(in_s)).*Ufun(yu_s(in_s)))/(tw_s(end) - tw_s(1))*mms;
+    hs(end+1) = plot(tcont./tauf,Sfun(xcont).*Ufun(ycont).*mms,'k--','LineWidth',1.2);
+    lab_s{end+1} = sprintf('flow at drop $U(x_p,y_p)$, mean %.2f mm/s', U_drop);
 else
     U_drop = 0;
 end
@@ -65,6 +66,31 @@ title(sprintf('relative to the flow: %.2f mm/s', u_walk - U_drop),'FontWeight','
 % xlim([tmax./tauf-50 tmax./tauf])
 xlabel('$\tau/\tau_F$','Interpreter','latex')
 ylabel('$U$ (mm/s)','Interpreter','latex')
+
+if exist('SB','var') && ~isempty(SB) && numel(t_vec) > 2
+    % sloped bath: speed per bounce against the position along the bump
+    subplot(2,4,4)
+    mms = L/T*1e3;
+    [tu4,iu4] = unique(tcont);
+    xi4 = interp1(tu4, xcont(iu4), t_vec);       % drop position at each impact
+    yi4 = interp1(tu4, ycont(iu4), t_vec);
+    ub4 = diff(xi4)./diff(t_vec)*mms;            % lab speed, averaged per bounce
+    xm4 = mod((xi4(1:end-1) + xi4(2:end))/2, SB.Lx);
+    xs4 = linspace(0, SB.Lx, 1001);
+    yyaxis left
+    plot(xm4, ub4, '.', 'MarkerSize', 4); hold on
+    plot(xs4, Sfun(xs4).*Ufun(mean(yi4))*mms, 'k--', 'LineWidth', 1.2);
+    hold off
+    ylabel('$U$ (mm/s)','Interpreter','latex')
+    yyaxis right
+    plot(xs4, SB.h_mm(xs4), '-', 'LineWidth', 1);
+    ylabel('depth $h$ (mm)','Interpreter','latex')
+    ylim([0 1.5*max(SB.h_mm(xs4))])
+    xlim([0 SB.Lx])
+    legend({'drop, per bounce (lab)','flow at drop','depth'},'Location','best','FontSize',7)
+    title(sprintf('sloped bath, Q = %g mm^3/s', SB.depth.Q_mm3s),'FontWeight','normal','FontSize',9)
+    xlabel('$x/\lambda_F$ (mod $L_x$)','Interpreter','latex')
+end
 
 % subplot(2,4,4)
 % inds_strobe=find(islocalmin(mod(tcont./tauf-1.401/2,1)));

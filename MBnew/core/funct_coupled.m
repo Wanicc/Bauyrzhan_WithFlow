@@ -4,9 +4,10 @@ function df = funct_coupled(t,f,param)
 D=param{1}; C=param{2}; G=param{3};
 Omega=param{4}; Gamma=param{5}; Ch=param{6}; Oha=param{7};
 %
-% background flow U(y) e_x and air-flow fraction (see main.m), and whether
-% the compression rate uses dh/dtau along the drop (Walker_Flow_Model_Derivation eq. 7)
-Ufun=param{21}; alpha_air=param{22}; hdot_along_drop=param{23};
+% background flow S(x)*U(y) e_x and air-flow fraction (see main.m), and whether
+% the compression rate uses dh/dtau along the drop (Walker_Flow_Model_Derivation eq. 7);
+% S(x) is the flow scale along a sloped bath (core/sloped_bath.m), 1 on a flat bath
+Ufun=param{21}; alpha_air=param{22}; hdot_along_drop=param{23}; Sfun=param{24};
 %
 z=f(1); w=f(2); x=f(3); u=f(4); y=f(5); v=f(6);
 %
@@ -26,7 +27,7 @@ Fn=heaviside(-(z-zb-h)).*(-D*(w-zbdot-hdot)-C.*(z-zb-h));
 %
 % Horizontal drag, eq. (6): contact drag relative to the liquid surface,
 % air drag relative to the air, which moves at alpha_air*U. U is along x only.
-U = Ufun(y);
+U = Sfun(x)*Ufun(y);
 df = zeros(6,1); % as column vector
 df(1) = w;
 df(2) =  -G + Fn;

@@ -65,3 +65,27 @@ for yi = [0 2 -3]
     [~,i6] = max(H6);
     fprintf('  impact at y = %+g: centre moved %.3f, U(y_i)*t = %.3f\n', yi, xs(i6)-10, Upar(yi)*W6.t);
 end
+
+fprintf('--- T7: flow varying along x (sloped bath), S(x)*U(y)\n');
+% (a) constant S = 2 through the RK4 path equals the exact translation at 2*U
+P7 = P; P7.Ufun = @(y) 0.25 + 0*y; P7.Sfun = @(x) 2 + 0*x;
+W7 = wave_init(P7); W7 = wave_add_impact(W7, 1, 20, 10, 0);
+for n = 1:nsteps, W7 = wave_step(W7); end
+Hg7 = arrayfun(@(rr) wave_eval(W7, 20+0.5*t+rr, 10), r);
+fprintf('  (a) S = 2, U = 0.25 vs exact U = 0.5: max diff = %.2e\n', max(abs(Hg7-Hg))/max(abs(Hg)));
+% (b) S(x) varying: time-step convergence of the full scheme
+Lx7 = 40; S7 = @(x) 1 + 0.6*sin(2*pi*x/Lx7);
+for dt = [1/10 1/20 1/40]
+    Pb = P; Pb.Ufun = @(y) 0.5 + 0*y; Pb.Sfun = S7; Pb.dt = dt;
+    Wb = wave_init(Pb); Wb = wave_add_impact(Wb, 1, 12, 10, 0);
+    for n = 1:round(5/dt), Wb = wave_step(Wb); end
+    Hb = arrayfun(@(xx) wave_eval(Wb, xx, 10), linspace(10,20,201));
+    if dt == 1/10, Hb0 = Hb; elseif dt == 1/20, Hb1 = Hb; else, Hb2 = Hb; end
+end
+e1 = max(abs(Hb0-Hb2)); e2 = max(abs(Hb1-Hb2));
+fprintf('  (b) dt 1/10 and 1/20 vs 1/40: errors %.2e, %.2e (ratio %.1f, 2nd order ~ 5)\n', e1, e2, e1/e2);
+% (c) a wave packet drifts with the local flow: centre after t vs the
+%     characteristic dx/dt = U*S(x)
+[~,ib] = max(Hb2); xsb = linspace(10,20,201);
+[~,xc] = ode45(@(tt,xx) 0.5*S7(xx), [0 5], 12);
+fprintf('  (c) peak at x = %.3f, characteristic x(t) = %.3f (grid spacing 0.05)\n', xsb(ib), xc(end));

@@ -1,7 +1,8 @@
 function Out = run_case(cfg)
 %RUN_CASE  Run one walker simulation for tests/ and save data and figures.
 %   cfg fields: name, outdir, wave_model, ratio, Uc_mms, flow_profile, w_ch,
-%   alpha_air, hdot_along_drop, y0, tmax_TF.
+%   alpha_air, hdot_along_drop, y0, tmax_TF; optional wall_bc, sponge,
+%   depth (sloped bath, replaces Uc_mms; see main.m).
 %   The physical parameters are the same as in main.m.
 mbnew = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 addpath(mbnew, fullfile(mbnew,'core'), fullfile(mbnew,'waves_old'), ...
@@ -27,6 +28,11 @@ wall_bc = 'neumann'; if isfield(cfg,'wall_bc'), wall_bc = cfg.wall_bc; end
 if isfield(cfg,'sponge'), sponge = cfg.sponge; end
 faraday_params
 Uc = cfg.Uc_mms*1e-3*T/L;
+SB = []; Sfun = @(x) 1 + 0*x;            % cfg.depth: sloped bath (see main.m, core/sloped_bath.m)
+if isfield(cfg,'depth') && ~isempty(cfg.depth)
+    SB = sloped_bath(cfg.depth, w_ch, L, T);
+    Uc = SB.Uc_ref; Sfun = SB.S; bp_grid.Lx = SB.Lx;
+end
 if strcmp(flow_profile,'channel')
     Ufun = @(y) Uc*(1-(y/w_ch).^2);
     y_stop = w_ch - 0.5;                 % no wall force on the drop: stop here
@@ -76,7 +82,7 @@ Out.stopped_at_wall = tend < tmax_TF-1;
 Out.tend = tend;
 toms = L/T*1e3;                                     % lambda_F/T_F -> mm/s
 Out.ux_lab = (xw(end)-xw(1))/(tw(end)-tw(1))*toms;    % mean lab x-velocity
-Out.U_drop = trapz(tw,Ufun(yw))/(tw(end)-tw(1))*toms; % mean surface speed at the drop
+Out.U_drop = trapz(tw,Sfun(xw).*Ufun(yw))/(tw(end)-tw(1))*toms; % mean surface speed at the drop
 Out.ux_rel = Out.ux_lab - Out.U_drop;
 Out.uy     = (yw(end)-yw(1))/(tw(end)-tw(1))*toms;
 tb = linspace(tw(1),tw(end),11);                    % spread over sub-windows

@@ -31,6 +31,16 @@ wall_bc   = 'neumann';     % reflecting walls for the waves: 'neumann' or 'diric
 sponge    = struct('d_mm',6,'sigma',10,'p',3); % absorbing layers beside the channel (the
                            % experiment's beaches): thickness [mm] (or 'd' in lambda_F),
                            % peak rate [1/T_F], cubic ramp; [] = bare reflecting walls
+%
+% Sloped bath (core/sloped_bath.m): the depth acts only through the flow. At
+% constant flux Q the centreline speed follows the depth, U_c(x) = 3Q/(4 w d*(x)),
+% d* = h - 0.63w; the profile across y is unchanged. The bath is a periodic bump
+% (deep plateau | ramp | shallow plateau | ramp), x = 0 in the middle of the
+% deep plateau; it sets the wave-grid length bp_grid.Lx and replaces Uc_mms.
+% [] = flat bath. The strobed model's experimental geometry:
+% depth = struct('Q_mm3s',566,'h_deep_mm',30,'h_shallow_mm',10, ...
+%                'deep_mm',47.515,'ramp_mm',99,'shallow_mm',20);
+depth = [];
 alpha_air = 1;             % air flow = alpha_air*u_f (PDF eq. 20), droplet only
 %
 % Compression rate in the contact force (Walker_Flow_Model_Derivation.pdf, eq. 7):
@@ -54,6 +64,13 @@ w_ch = w_ch_mm*1e-3/L;     % channel half-width [lambda_F] (5 mm = 1.0523 at 80 
 %
 % flow profile in Faraday units (lambda_F/T_F)
 Uc = Uc_mms*1e-3*T/L;
+SB = []; Sfun = @(x) 1 + 0*x;       % flow scale along x: 1 on a flat bath
+if ~isempty(depth)                  % sloped bath: flow = Uc_ref*g(y)*S(x)
+    SB = sloped_bath(depth, w_ch, L, T);
+    Uc = SB.Uc_ref; Sfun = SB.S; bp_grid.Lx = SB.Lx;
+    fprintf('Sloped bath: Q = %g mm^3/s, U_c = %.2f to %.2f mm/s (mean %.2f), Lx = %.2f lambda_F\n', ...
+            depth.Q_mm3s, SB.Uc_min*L/T*1e3, SB.Uc_max*L/T*1e3, Uc*L/T*1e3, SB.Lx);
+end
 switch flow_profile
     case 'uniform'
         Ufun = @(y) Uc + 0*y;

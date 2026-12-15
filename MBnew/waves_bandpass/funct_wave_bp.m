@@ -6,12 +6,13 @@ function [h,hx,hy,hdot] = funct_wave_bp(t,x,y,Wa,Omega)
 %   Wa is a snapshot of the envelope at time Wa.t (see wave_active). It is
 %   propagated to t without sources, exactly in Fourier space:
 %       Hhat(t) = Hhat(Wa.t) .* exp(-(MU + 1i*kx*U)*s),   s = t - Wa.t,
-%   with U = U(y) the local flow. This is exact for uniform flow; in shear it
-%   neglects the variation of U across the wave over s (a bounce or two).
+%   with U = S(x)U(y) the local flow. This is exact for uniform flow; in shear
+%   or over a sloped bath it neglects the variation of U across the wave over
+%   s (a bounce or two).
 %   For s < 0 the decay is not applied (no backward growth of the
 %   short-lived band-edge modes); only the advection is undone.
 s = t - Wa.t;
-U = Wa.Ufun(y);
+U = Wa.Sfun(x)*Wa.Ufun(y);
 E = Wa.Hhat .* exp(1i*(Wa.kx*(x - U*s) + Wa.ky*y) - Wa.MU*max(s,0));
 N = Wa.N;
 H   =  real(sum(E))/N;
