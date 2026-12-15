@@ -20,7 +20,10 @@ flow_profile = cfg.flow_profile; w_ch = cfg.w_ch; alpha_air = cfg.alpha_air;
 hdot_along_drop = cfg.hdot_along_drop; wave_model = cfg.wave_model;
 bp_grid = struct('Lx',40,'w',10,'dx',1/8,'dy',1/8,'dt',1/20);
 kick_mms = cfg.kick_mms; tmax_TF = cfg.tmax_TF; y0_init = cfg.y0;
-comoving_start = ~isfield(cfg,'comoving_start') || cfg.comoving_start; % false: at rest in the lab frame channel_dy = 1/8;
+comoving_start = ~isfield(cfg,'comoving_start') || cfg.comoving_start; % false: at rest in the lab frame
+% channel wave grid: main_ode's default (dy <= lambda_F/8); walls and sponge
+wall_bc = 'neumann'; if isfield(cfg,'wall_bc'), wall_bc = cfg.wall_bc; end
+sponge = [];         if isfield(cfg,'sponge'),  sponge = cfg.sponge;   end
 faraday_params
 Uc = cfg.Uc_mms*1e-3*T/L;
 if strcmp(flow_profile,'channel')

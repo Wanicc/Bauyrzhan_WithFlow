@@ -14,8 +14,10 @@ age = W.t - ti;
 if age < 0, error('wave_add_impact: impact time is after current wave time'); end
 xc = xi + W.Ufun(yi)*age;                       % centre drifts along its streamline
 src = exp(-1i*(W.KX*xc + W.KY*yi));
-if W.walls                                      % Neumann image across y = +w
-    src = src + exp(-1i*(W.KX*xc + W.KY*(2*W.w - yi)));
+if W.walls                                      % image across the wall y = +wd
+    s_im = 1;                                   % Neumann: even image
+    if strcmp(W.wall_bc,'dirichlet'), s_im = -1; end % Dirichlet: odd image
+    src = src + s_im*exp(-1i*(W.KX*xc + W.KY*(2*W.wd - yi)));
 end
 W.Hhat = W.Hhat + A/(W.dx*W.dy) * src .* exp(-W.MU*age) .* W.mask;
 end

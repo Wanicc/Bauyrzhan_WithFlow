@@ -15,7 +15,7 @@ speed relative to the flow must equal the free walking speed U₀ at every U_c.
 | Flow speeds | U_c/U₀ = −1, −0.75, …, +1 (9 values, ±10.3 mm/s) |
 | Air | α = 1 (air moves with the surface flow) |
 | Uniform flow | free periodic bath 40 × 40 λ_F, no walls |
-| Channel (`shear_*`) | U = U_c(1 − y²/w²), Neumann walls at y = ±w, w = 4 λ_F (19 mm); grid λ_F/8 |
+| Channel (`shear_*`) | U = U_c(1 − y²/w²), Neumann walls at y = ±w, w = 4 λ_F (19 mm); grid dx = λ_F/8, dy = w/16 (see caveats) |
 | Wide channel | the same with w = 6 λ_F (28.5 mm), in `wide_channel/` |
 | Starts | `shear_centre`: y₀ = 0; `shear_offcentre`: y₀ = w/2 |
 | Start velocity | **pushed** (main folder, `wide_channel/`): local flow speed + 11 mm/s in +x, so U_c < 0 is an upstream walker and U_c > 0 a downstream walker. **From rest** (`from_rest/`): at rest in the lab with a tiny random kick, so the flow and waves pick the direction |
@@ -88,7 +88,12 @@ depends sensitively on its start, with or without flow.
 - No wall force acts on the drop (it is stopped near the wall), and the walls reflect perfectly
   (Neumann). With wall half-widths of 9.75–10.25 λ_F and no flow, the band-pass walker never settled
   into walking (irregular bouncing at ~1.24 impacts/T_F over 600 T_F), while 6 and 8 λ_F walk normally
-  (10.30 and 9.78 mm/s). That is why 6 λ_F is the "wide" channel; the cause is not identified.
+  (10.30 and 9.78 mm/s). That is why 6 λ_F is the "wide" channel.
+- Cause found later: `channel_dy = 1/8` in `run_case.m` was inside a comment, so these channel runs used
+  dy = w/16 (0.25 λ_F at w = 4, 0.375 at 6, 0.625 at 10). The y-grid then holds k_y only up to 16π/w,
+  below the annulus edge 1.5 k_F for w > 5.3 λ_F and below k_F for w > 8 λ_F. The w = 4 runs are
+  resolved; the 6 λ_F runs miss the top of the annulus; the 10 λ_F failure is this artefact. The default is
+  now dy ≤ λ_F/8, and `wave_init` stops on a grid that is too coarse. Rerun before relying on 6 λ_F.
 - The wavefield evaluation between wave steps propagates the whole field with the flow speed at the
   evaluation point, which is exact for uniform flow and approximate in shear over one wave step (T_F/20).
 - Results before the fix of the channel flow profile in `waves_bandpass/wave_init.m` (the profile

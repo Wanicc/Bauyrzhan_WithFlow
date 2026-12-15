@@ -22,6 +22,27 @@ Walking-droplet model of Primkulov et al. (2025) in Faraday units (lengths in
 
 `main.m`, `main_function.m` and every script in `figures/` add these folders to the MATLAB path themselves.
 
+## Channel walls (band-pass waves, `flow_profile = 'channel'`)
+The drop feels the walls only through its wave field, as in the strobed FBP model
+(`monochromatic-decay-diffusion-model`); there is no wall force, and a run stops at
+`y_stop` (`run_case`: w − 0.5 λ_F). Set in `main.m` (or `cfg.wall_bc`, `cfg.sponge` in the tests):
+
+| Setting | Walls for the waves |
+|---|---|
+| `wall_bc = 'neumann'` (default) | reflecting, dH/dy = 0 (even mirror image) |
+| `wall_bc = 'dirichlet'` | reflecting, H = 0 (odd mirror image) |
+| `sponge = struct('d',d,'sigma',s,'p',3)` | absorbing layers (the experiment's beaches) of thickness d [λ_F] beside the channel, damping σ(y) = s·(dist/d)^p [1/T_F], no flow in them; the reflecting wall (`wall_bc`) moves to w + d |
+
+Hard walls quantise k_y = nπ/(2w). When a transverse mode lands near k_C it barely decays and
+the drop's own wave grows: with Neumann walls at the experimental w = 5 mm = 1.0523 λ_F the
+self-wave is 1.7× the free-bath value and the walker bounces chaotically. Dirichlet walls move
+these resonances by λ_C/4 (to w ≈ 0.8 and 1.3 λ_F). The sponge removes them (the outer wall
+condition then makes no difference) but absorbs much of the long-memory wave, so the
+walker is slower (8.6 against 10.3 mm/s at Γ/Γ_F = 0.99, 6 mm beaches, s = 10/T_F).
+
+The channel grid uses dy = w_d/max(16, ⌈8 w_d⌉) ≤ λ_F/8 by default (w_d = w, or w + d with a sponge);
+`wave_init` stops with an error if the grid cannot hold the annulus up to 1.5 k_F.
+
 ## Background documents
 - `../FaradayBandpass_Model.pdf`: the band-pass wave model.
 - `../Walker_Flow_Model_Derivation.pdf`: the coupling to the drop and the flow terms (eqs. 6 and 7 are implemented in `core/funct_coupled.m`).

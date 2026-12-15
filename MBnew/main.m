@@ -24,9 +24,13 @@ Gamma=ratio*Gammaf;
 % The band-pass waves are advected by it, and the droplet's horizontal drag
 % acts relative to it (Walker_Flow_Model_Derivation.pdf, eq. 6; funct_coupled.m).
 flow_profile = 'uniform';  % 'uniform': free periodic bath, U = Uc everywhere
-                           % 'channel': parabolic U = Uc*(1-(y/w_ch)^2), Neumann walls at y = +-w_ch (PDF eq. 24)
+                           % 'channel': parabolic U = Uc*(1-(y/w_ch)^2), walls at y = +-w_ch (PDF eq. 24)
 Uc_mms    = 0;             % uniform / centreline flow speed [mm/s]
 w_ch      = 1.05;          % channel half-width [lambda_F] ('channel' only)
+wall_bc   = 'neumann';     % reflecting walls for the waves: 'neumann' or 'dirichlet' ('channel' only)
+sponge    = [];            % absorbing layers beside the channel (the experiment's beaches), e.g.
+                           % struct('d',1.263,'sigma',10,'p',3): 6 mm thick [lambda_F],
+                           % peak rate [1/T_F], cubic ramp; [] = bare reflecting walls
 alpha_air = 1;             % air flow = alpha_air*u_f (PDF eq. 20), droplet only
 %
 % Compression rate in the contact force (Walker_Flow_Model_Derivation.pdf, eq. 7):
