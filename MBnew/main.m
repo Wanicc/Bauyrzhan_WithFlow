@@ -23,7 +23,7 @@ Gamma=ratio*Gammaf;
 % Background flow: surface flow u_f = U(y) e_x (FaradayBandpass_Model.pdf, sec 1.2)
 % The band-pass waves are advected by it, and the droplet's horizontal drag
 % acts relative to it (Walker_Flow_Model_Derivation.pdf, eq. 6; funct_coupled.m).
-flow_profile = 'uniform';  % 'uniform': free periodic bath, U = Uc everywhere
+flow_profile = 'channel';  % 'uniform': free periodic bath, U = Uc everywhere
                            % 'channel': parabolic U = Uc*(1-(y/w_ch)^2), walls at y = +-w_ch (PDF eq. 24)
 Uc_mms    = 0;             % uniform / centreline flow speed [mm/s]
 w_ch_mm   = 5;             % channel half-width [mm] ('channel' only); w_ch = w_ch_mm/lambda_F below
@@ -78,7 +78,7 @@ switch wave_model
         error('wave_model must be ''old'' or ''bandpass''');
 end
 %
-Nbounces=5*round(Me);
+Nbounces=10*round(Me);
 %
 main_ode
 
