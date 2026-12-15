@@ -15,6 +15,13 @@ if ~exist('y0_init','var'),         y0_init = 0;              end
 if ~exist('comoving_start','var'),  comoving_start = false;   end
 if ~exist('y_stop','var'),          y_stop = Inf;             end
 if ~exist('kick_mms','var'),        kick_mms = [];            end % initial speed relative to the flow, +x
+% continue from the end state of an earlier run (tests/common/run_stage.m):
+% resume = the struct 'state' that this script leaves behind. The drop, its
+% impact history and the wave envelope carry over; the flow may differ (the
+% wave grid must not). resume_dx shifts drop and waves along x (exact only
+% where the flow is uniform along x, e.g. without flow).
+if ~exist('resume','var'),          resume = [];              end
+if ~exist('resume_dx','var'),       resume_dx = 0;            end
 % channel walls for the waves (see waves_bandpass/wave_init.m): reflecting
 % 'neumann' or 'dirichlet' walls, optionally behind absorbing sponge layers
 % sponge = struct('d',thickness [lambda_F] (or 'd_mm' [mm]),'sigma',peak rate [1/T_F],'p',ramp exponent)
@@ -37,9 +44,15 @@ u0 = (1e-3)*Rd*wT*(2*rand()-1); v0 = 0; w0 = 0;
 y0 = y0_init;
 if comoving_start, u0 = Sfun(x0)*Ufun(y0) + abs(u0); end % local flow speed + small kick in +x
 if ~isempty(kick_mms), u0 = Sfun(x0)*Ufun(y0) + kick_mms*1e-3*T/L; end % push that sets the walking direction
+if ~isempty(resume)
+    z0 = resume.z0; w0 = resume.w0; x0 = resume.x0 + resume_dx; u0 = resume.u0;
+    y0 = resume.y0; v0 = resume.v0; t0 = resume.t0;
+    tpvec = resume.tpvec; xpvec = resume.xpvec + resume_dx; ypvec = resume.ypvec;
+    zpvec = resume.zpvec; A = resume.A;
+end
 %
 % define time interval
-tmin = 0; tmax = tmax_TF*tauf; dt=.005*tauf;
+tmin = t0; tmax = t0 + tmax_TF*tauf; dt=.005*tauf;
 %
 % band-pass wave field on a grid (see waves_bandpass/)
 use_bp = strcmp(wave_model,'bandpass');
@@ -58,6 +71,13 @@ if use_bp
     end
     Wfield = wave_init(Pw);
     Wfield.t = t0;
+    if ~isempty(resume)
+        if ~isequal(size(resume.Hhat), size(Wfield.Hhat)) || abs(resume.dx - Wfield.dx) > 1e-12
+            error('main_ode: resume needs the same wave grid');
+        end
+        Wfield.Hhat = resume.Hhat .* exp(-1i*Wfield.KX*resume_dx); % H(x - resume_dx)
+        Wfield.t = resume.Wt;
+    end
 end
 %
 video_flag=false;
@@ -149,3 +169,8 @@ end
 if video_flag
     close(vidRec);
 end
+%
+% end state, for a later run that continues from here (resume)
+state = struct('z0',z0,'w0',w0,'x0',x0,'u0',u0,'y0',y0,'v0',v0,'t0',t0, ...
+    'tpvec',tpvec,'xpvec',xpvec,'ypvec',ypvec,'zpvec',zpvec,'A',A);
+if use_bp, state.Hhat = Wfield.Hhat; state.Wt = Wfield.t; state.dx = Wfield.dx; end
