@@ -25,13 +25,15 @@ Walking-droplet model of Primkulov et al. (2025) in Faraday units (lengths in
 ## Channel walls (band-pass waves, `flow_profile = 'channel'`)
 The drop feels the walls only through its wave field, as in the strobed FBP model
 (`monochromatic-decay-diffusion-model`); there is no wall force, and a run stops at
-`y_stop` (`run_case`: w − 0.5 λ_F). Set in `main.m` (or `cfg.wall_bc`, `cfg.sponge` in the tests):
+`y_stop` (`run_case`: w − 0.5 λ_F). Set in `main.m` (or `cfg.wall_bc`, `cfg.sponge` in the tests). `main.m` takes the half-width in mm
+(`w_ch_mm = 5`, the experiment) and converts it with the computed λ_F (5 mm = 1.0523 λ_F at 80 Hz).
 
 | Setting | Walls for the waves |
 |---|---|
 | `wall_bc = 'neumann'` (default) | reflecting, dH/dy = 0 (even mirror image) |
 | `wall_bc = 'dirichlet'` | reflecting, H = 0 (odd mirror image) |
-| `sponge = struct('d',d,'sigma',s,'p',3)` | absorbing layers (the experiment's beaches) of thickness d [λ_F] beside the channel, damping σ(y) = s·(dist/d)^p [1/T_F], no flow in them; the reflecting wall (`wall_bc`) moves to w + d |
+| `sponge = struct('d_mm',6,'sigma',10,'p',3)` (default) | absorbing layers (the experiment's beaches) of thickness `d_mm` [mm] (or `d` [λ_F]) beside the channel, damping σ(y) = s·(dist/d)^p [1/T_F], no flow in them; the reflecting wall (`wall_bc`) moves to w + d |
+| `sponge = []` | bare reflecting walls at y = ±w |
 
 Hard walls quantise k_y = nπ/(2w). When a transverse mode lands near k_C it barely decays and
 the drop's own wave grows: with Neumann walls at the experimental w = 5 mm = 1.0523 λ_F the

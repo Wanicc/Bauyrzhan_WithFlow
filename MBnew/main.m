@@ -26,10 +26,10 @@ Gamma=ratio*Gammaf;
 flow_profile = 'uniform';  % 'uniform': free periodic bath, U = Uc everywhere
                            % 'channel': parabolic U = Uc*(1-(y/w_ch)^2), walls at y = +-w_ch (PDF eq. 24)
 Uc_mms    = 0;             % uniform / centreline flow speed [mm/s]
-w_ch      = 1.05;          % channel half-width [lambda_F] ('channel' only)
+w_ch_mm   = 5;             % channel half-width [mm] ('channel' only); w_ch = w_ch_mm/lambda_F below
 wall_bc   = 'neumann';     % reflecting walls for the waves: 'neumann' or 'dirichlet' ('channel' only)
-sponge    = [];            % absorbing layers beside the channel (the experiment's beaches), e.g.
-                           % struct('d',1.263,'sigma',10,'p',3): 6 mm thick [lambda_F],
+sponge    = struct('d_mm',6,'sigma',10,'p',3); % absorbing layers beside the channel (the
+                           % experiment's beaches): thickness [mm] (or 'd' in lambda_F),
                            % peak rate [1/T_F], cubic ramp; [] = bare reflecting walls
 alpha_air = 1;             % air flow = alpha_air*u_f (PDF eq. 20), droplet only
 %
@@ -50,6 +50,7 @@ bp_grid   = struct('Lx',40,'w',10,'dx',1/8,'dy',1/8,'dt',1/20); % periodic box L
 % time in Faraday periods (see faraday_params.m)
 faraday_params
 lambda=2*pi/kf; % = 1
+w_ch = w_ch_mm*1e-3/L;     % channel half-width [lambda_F] (5 mm = 1.0523 at 80 Hz)
 %
 % flow profile in Faraday units (lambda_F/T_F)
 Uc = Uc_mms*1e-3*T/L;

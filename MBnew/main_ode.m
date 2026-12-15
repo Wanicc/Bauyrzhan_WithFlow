@@ -16,9 +16,14 @@ if ~exist('y_stop','var'),          y_stop = Inf;             end
 if ~exist('kick_mms','var'),        kick_mms = [];            end % initial speed relative to the flow, +x
 % channel walls for the waves (see waves_bandpass/wave_init.m): reflecting
 % 'neumann' or 'dirichlet' walls, optionally behind absorbing sponge layers
-% sponge = struct('d',thickness [lambda_F],'sigma',peak rate [1/T_F],'p',ramp exponent)
+% sponge = struct('d',thickness [lambda_F] (or 'd_mm' [mm]),'sigma',peak rate [1/T_F],'p',ramp exponent)
+% default: the experiment's 6 mm beaches; sponge = [] gives bare reflecting walls
 if ~exist('wall_bc','var'),         wall_bc = 'neumann';      end
-if ~exist('sponge','var'),          sponge = [];              end
+if ~exist('sponge','var'),          sponge = struct('d_mm',6,'sigma',10,'p',3); end
+if ~isempty(sponge) && isfield(sponge,'d_mm')
+    sponge.d = sponge.d_mm*1e-3/L;  % [mm] -> [lambda_F]
+    sponge = rmfield(sponge,'d_mm');
+end
 %
 %******************************************
 % initial conditions

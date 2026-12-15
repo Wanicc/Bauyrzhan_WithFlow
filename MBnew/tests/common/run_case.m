@@ -22,8 +22,9 @@ bp_grid = struct('Lx',40,'w',10,'dx',1/8,'dy',1/8,'dt',1/20);
 kick_mms = cfg.kick_mms; tmax_TF = cfg.tmax_TF; y0_init = cfg.y0;
 comoving_start = ~isfield(cfg,'comoving_start') || cfg.comoving_start; % false: at rest in the lab frame
 % channel wave grid: main_ode's default (dy <= lambda_F/8); walls and sponge
+% (without cfg.sponge, main_ode's default 6 mm sponge; cfg.sponge = [] for bare walls)
 wall_bc = 'neumann'; if isfield(cfg,'wall_bc'), wall_bc = cfg.wall_bc; end
-sponge = [];         if isfield(cfg,'sponge'),  sponge = cfg.sponge;   end
+if isfield(cfg,'sponge'), sponge = cfg.sponge; end
 faraday_params
 Uc = cfg.Uc_mms*1e-3*T/L;
 if strcmp(flow_profile,'channel')
